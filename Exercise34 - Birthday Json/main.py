@@ -1,0 +1,119 @@
+# This exercise is Part 2 of 4 of the birthday data exercise series. 
+# Load the birthday dictionary from a JSON file on disk, rather than having the dictionary defined in the program.
+# Ask user for another scientist’s name & birthday to add to the dictionary & update the JSON file you have on disk with the scientist’s name. 
+# If you run the program multiple times and keep adding new names, your JSON file should keep getting bigger and bigger.
+
+import textwrap, json, string, datetime
+from datetime import datetime
+from collections import Counter
+
+class InvalidChoiceError(Exception):
+    pass
+class InvalidNameError(Exception):
+    pass
+class FullNameError(Exception):
+    pass
+class InsufficientLettersError(Exception):
+    pass
+class BirthdayFormatError(Exception):
+    pass
+class BirthdayInTheFutureError(Exception):
+    pass
+
+birthdays = {}
+with open('birthday.json', 'r') as read:
+    birthdays = json.load(read)
+
+def write_birthday():
+    try:    
+        user_writes_birthday = textwrap.dedent(input("Enter the person's birthday to add to our birthday dictionary " \
+        "in this format MM/DD/YYYY ---> ")).strip()
+        format_date = "%m/%d/%Y"
+        birthday_chars = ['1','2','3','4','5','6','7','8','9','0','/']
+        if len(user_writes_birthday) != 10:
+            raise BirthdayFormatError
+        if user_writes_birthday[2] != '/' or user_writes_birthday[5] != '/':
+            raise BirthdayFormatError
+        if user_writes_birthday[0] not in ['0','1']:
+            raise BirthdayFormatError
+        if int(user_writes_birthday[0]) >= 1 and int(user_writes_birthday[1]) >= 3:
+            raise BirthdayFormatError
+        if user_writes_birthday[3] not in ['0','1','2','3']:
+            raise BirthdayFormatError
+        if int(user_writes_birthday[3]) >= 4:
+            raise BirthdayFormatError
+        if int(user_writes_birthday[3]) == 3 and int(user_writes_birthday[4]) >= 2:
+            raise BirthdayFormatError
+        if user_writes_birthday[6] not in ['1','2']:
+            raise BirthdayFormatError
+        if datetime.strptime(user_writes_birthday, format_date) > datetime.now():
+            raise BirthdayFormatError
+        for _ in user_writes_birthday:
+            if _ not in birthday_chars:
+                raise BirthdayFormatError 
+        return user_writes_birthday
+    except BirthdayFormatError:
+        print("\nPlease enter a valid birthday in this format MM/DD/YYYY.\n")
+        return write_birthday()
+    except BirthdayInTheFutureError:
+        print("\nThe birthday needs to be in the past.\n")
+        return write_birthday()
+
+
+def write_name():
+    try:
+        user_writes_name = input("Enter the person's first & last names to our birthday dictionary ---> ").title().strip()
+        user_writes_name = user_writes_name.split()
+        if len(user_writes_name) < 2:
+            raise FullNameError
+        if len(user_writes_name[0]) <=2 or len(user_writes_name[-1]) <=2:
+            raise InsufficientLettersError
+        user_writes_name = " ".join(user_writes_name)
+        all_letters = string.ascii_letters + ' '
+        for _ in user_writes_name:
+            if _ not in all_letters:
+                raise InvalidNameError
+        return user_writes_name
+    except InvalidNameError:
+        print("\nPlease enter a valid name using letters only.\n")
+        return write_name()
+    except FullNameError:
+        print("\nThe name should include first name + last name.\n")
+        return write_name()  
+    except InsufficientLettersError:
+        print("\nEach name should include more than 2 letters.\n")
+        return write_name()  
+
+def read_name():
+    try:
+        birthday_dictionary_keys = birthdays.keys()
+        birthday_dictionary_keys = "\n".join(birthday_dictionary_keys)
+        print(f">>> Welcome to the birthday dictionary. We know the birthdays of\n{birthday_dictionary_keys}")
+        user_reads = input("\n>>> Who's birthday do you want to look up? ---> ").title().strip()
+        user_reads = user_reads.split()
+        user_reads = " ".join(user_reads)
+        print(f"\n{user_reads}'s birthday is {birthdays[user_reads]}.")
+    except KeyError:
+        print("\nPlease correctly enter the names for folks listed in our birthday dictionary.\n")
+        return read_name()
+
+while True:
+    try:
+        user_reads_or_writes = input("Enter '1' to find someone's birthday or '2' to add a new birthday ---> ")
+        if user_reads_or_writes not in ('1', '2'):
+            raise InvalidChoiceError   
+        elif user_reads_or_writes == '1':
+            user_reads = read_name()
+            exit()
+        else:        
+            user_writes_name = write_name()
+            user_writes_birthday = write_birthday()
+            birthdays[user_writes_name] = user_writes_birthday
+            with open('birthday.json', 'r+') as append:
+                json.dump(birthdays, append) 
+            exit()
+    except InvalidChoiceError:
+        print("\nInvalid choice.\n")
+
+    
+    
