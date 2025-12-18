@@ -1,6 +1,7 @@
 # This exercise is Part 2 of 4 of the Tic Tac Toe exercise series.
 # Given a 3x3 list of lists that represents a Tic Tac Toe game board, tell me which player has won (if any). 
 # A Tic Tac Toe win is 3 in a row - either in a row, a column, or a diagonal. 
+# THIS CODE HAS BEEN REFACTORED AND IMPROVED IN EXERCISE 27
 
 from random import randint
 
@@ -11,14 +12,13 @@ def play(arr, user, choices):
     move = input(f"\n{user.capitalize()}, choose where you want to go: {', '.join(choices).upper()}.\n").lower()
     try:
         if move not in choices:
-            raise NoSuchMoveError  
+            raise NoSuchMoveError
         if 'top' in move:
             index_1 = 0
         elif 'center' in move:
             index_1 = 1
         elif 'bottom' in move:
             index_1 = 2
-
         if 'left' in move:
             arr[index_1][0] = user_dict.get(user)
         elif 'center' == move:
@@ -33,8 +33,6 @@ def play(arr, user, choices):
     except NoSuchMoveError:
         print("\nPlease enter one of the choices mentioned from the input.\n")
         return play(arr, user, choices)
-
-# 'top left', 'top middle', 'top right', 'center left', 'center', 'center right', 'bottom left', 'bottom middle', 'bottom right'
 
 def is_winner(arr, user, choices):
     winning_patterns = [
@@ -78,11 +76,6 @@ while True:
     tictactoe, current_user, choices = play(tictactoe, current_user, choices)
     is_winner(tictactoe, current_user, choices)
     current_user = change_user(current_user)
-
-
-
-
-
 
 
 # OLD METHOD:
